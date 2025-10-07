@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عرض الفيديو</title>
+  <!-- إضافة سكريبت الإعلان -->
+  <script src="https://ad.gigapub.tech/script?id=3459"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      height: 100%;
+      width: 100vw;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      width: 100vw;
+    }
+    .shiba-balance {
+      margin-top: 16px;
+      background: linear-gradient(90deg, #232526, #414345);
+      color: #FFD700;
+      padding: 7px 22px 7px 18px;
+      border-radius: 24px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 1px 6px #0005, 0 0 0 2px #ffd70044;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid #FFD70033;
+      min-width: 0;
+      user-select: none;
+    }
+    .shiba-balance .emoji {
+      font-size: 1.3em;
+      margin-left: 2px;
+      margin-right: 4px;
+      filter: drop-shadow(0 1px 2px #0008);
+    }
+    .energy-bar-vertical-wrapper {
+      position: fixed;
+      top: 100px; /* نزول للأسفل */
+      left: 16px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      height: 220px;
+    }
+    .energy-bar-vertical-container {
+      width: 26px; /* أصغر */
+      height: 110px; /* أصغر */
+      background: #2d2d2d;
+      border-radius: 0; /* مستقيمة */
+      border: 2px solid #FFD70055;
+      box-shadow: 0 1px 8px #0006;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .energy-bar-vertical {
+      width: 100%;
+      background: linear-gradient(0deg, #ffea00 0%, #ff9800 100%);
+      transition: height 0.25s;
+      border-radius: 0; /* مستقيمة */
+      box-shadow: 0 0 6px #FFF8, 0 2px 8px #FFD70088 inset;
+      position: absolute;
+      left: 0;
+      bottom: 0;
+    }
+    .energy-values-horizontal {
+      position: absolute;
+      left: 32px; /* بجانب العمود */
+      top: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      font-size: 0.83rem;
+      color: #fff;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      z-index: 2;
+      user-select: none;
+    }
+    .energy-values-horizontal span {
+      background: rgba(34,34,34,0.78);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-bottom: 1px;
+      box-shadow: 0 1px 4px #0003;
+      min-width: 20px;
+      text-align: center;
+      display: inline-block;
+    }
+    .recharge-btn-vertical {
+      background: linear-gradient(90deg, #37e26f 0%, #14b6ff 100%);
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 14px;
+      padding: 6px 16px;
+      box-shadow: 0 2px 10px #0004, 0 1px 0 #fff7 inset;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: none;
+      margin-top: 0;
+      margin-left: 0;
+    }
+    .recharge-btn-vertical:active {
+      transform: scale(0.98);
+      background: linear-gradient(90deg, #14b6ff 0%, #37e26f 100%);
+    }
+
+    .video-container {
+      position: relative;
+      width: 100vw;
+      height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 10px;
+    }
+    .buttons-bar {
+      margin-top: 30px;
+      display: flex;
+      gap: 24px;
+      z-index: 2;
+      justify-content: center;
+    }
+    .btn-logo {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.15s;
+    }
+    .btn-logo:active {
+      transform: scale(0.97);
+    }
+    .btn-logo img {
+      height: 56px;
+      width: auto;
+      display: block;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px #0003;
+    }
+    .modal-bg {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-box {
+      background: rgba(34, 34, 34, 0.85);
+      border-radius: 20px;
+      padding: 24px 20px 18px 20px;
+      box-shadow: 0 8px 32px #0008;
+      min-width: 260px;
+      min-height: 320px;
+      text-align: center;
+      color: #FFD700;
+      font-size: 1.1rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      overflow: visible;
+    }
+    .modal-box .coin-img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      border-radius: 50%;
+      margin-bottom: 14px;
+      margin-top: -60px;
+      box-shadow: 0 0 25px 7px #ffeb3b88, 0 2px 12px #0008;
+      border: 4px solid #fff3;
+      background: #fff2;
+      animation: coinPop 0.7s;
+    }
+    @keyframes coinPop {
+      0% { transform: scale(0.6) rotate(-25deg); opacity: 0; }
+      80% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+    .modal-box .close-modal {
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      background: none;
+      border: none;
+      color: #FFD700;
+      font-size: 1.5em;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .modal-box .close-modal:hover {
+      opacity: 1;
+    }
+    .modal-box .clickme-btn {
+      background: linear-gradient(90deg, #FFA726, #FF7043);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 36px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0005;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 12px;
+    }
+    .modal-box .clickme-btn:active {
+      transform: scale(0.98);
+      background: linear-gradient(90deg, #FF7043, #FFA726);
+    }
+    .shiba-amount-popup {
+      margin-top: 16px;
+      font-size: 1.9em;
+      font-weight: bold;
+      color: #00FFB2;
+      letter-spacing: 2px;
+      animation: pop 0.5s;
+      text-shadow: 0 2px 12px #000a, 0 0 10px #68ffd1b9;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shiba-balance">
+    <span class="emoji">🪙</span>
+    <span>رصيد شيبا:</span>
+    <span id="shibaAmount">0</span>
+    <span style="color:#fff;font-size:0.92em;margin-right:2px;">SHIBA</span>
+  </div>
+  <div class="energy-bar-vertical-wrapper">
+    <div class="energy-bar-vertical-container">
+      <div class="energy-bar-vertical" id="energyBarVertical"></div>
+      <div class="energy-values-horizontal">
+        <span>100</span>
+        <span>50</span>
+        <span>0</span>
+      </div>
+    </div>
+    <button class="recharge-btn-vertical" id="rechargeBtnVertical">تعبئة طاقة 🔋</button>
+  </div>
+  <div class="video-container">
+    <video src="vide.mp4" autoplay muted loop playsinline></video>
+  </div>
+  <div class="buttons-bar">
+    <button class="btn-logo" id="walletBtn"><img src="wallet.png" alt="wallet"></button>
+    <button class="btn-logo" id="openBoxBtn"><img src="openbox.png" alt="open Box"></button>
+  </div>
+  <!-- Modal box -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-box">
+      <button class="close-modal" id="closeModalBtn" title="إغلاق">×</button>
+      <img src="coin.png" class="coin-img" alt="Coin">
+      <div id="modalContent">
+        <button class="clickme-btn" id="clickMeBtn">click me</button>
+        <div id="shibaPopup" class="shiba-amount-popup" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+  <!-- صوت الصندوق -->
+  <audio id="boxAudio" src="box.mp3" preload="auto"></audio>
+  <script>
+    let shibaAmount = 0;
+    let energy = 100; // الطاقة القصوى
+    const maxEnergy = 100;
+
+    function updateShibaDisplay() {
+      document.getElementById('shibaAmount').textContent = shibaAmount.toFixed(2);
+    }
+    function updateEnergyBarVertical() {
+      const bar = document.getElementById('energyBarVertical');
+      const height = (energy / maxEnergy * 100); // نسبة الطاقة
+      bar.style.height = height + '%';
+      bar.style.bottom = '0';
+      if (energy <= 0) {
+        bar.style.background = "#eee";
+      } else {
+        bar.style.background = "linear-gradient(0deg, #ffea00 0%, #ff9800 100%)";
+      }
+      document.getElementById('rechargeBtnVertical').style.display = energy <= 0 ? "block" : "none";
+    }
+
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.btn-logo') || e.target.closest('.modal-box') || e.target.closest('.recharge-btn-vertical')) {
+        return;
+      }
+      if (energy > 0) {
+        shibaAmount += 0.03;
+        energy = Math.max(energy - 1, 0);
+        updateShibaDisplay();
+        updateEnergyBarVertical();
+      }
+    });
+
+    // زر تعبئة الطاقة مع إعلان
+    document.getElementById('rechargeBtnVertical').addEventListener('click', function() {
+      window.showGiga()
+        .then(() => {
+          energy = maxEnergy;
+          updateEnergyBarVertical();
+        })
+        .catch(e => {
+          // يمكنك عرض رسالة أو تجاهل الخطأ
+        });
+    });
+
+    // فتح الصندوق
+    const openBoxBtn = document.getElementById('openBoxBtn');
+    const modalBg = document.getElementById('modalBg');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const clickMeBtn = document.getElementById('clickMeBtn');
+    const shibaPopup = document.getElementById('shibaPopup');
+    const boxAudio = document.getElementById('boxAudio');
+
+    openBoxBtn.addEventListener('click', function(e) {
+      modalBg.style.display = 'flex';
+      shibaPopup.style.display = 'none';
+      clickMeBtn.style.display = 'inline-block';
+      boxAudio.currentTime = 0;
+      boxAudio.play();
+    });
+
+    closeModalBtn.addEventListener('click', function() {
+      modalBg.style.display = 'none';
+    });
+    modalBg.addEventListener('click', function(e) {
+      if(e.target === modalBg) {
+        modalBg.style.display = 'none';
+      }
+    });
+
+    // زر click me مع إعلان
+    clickMeBtn.addEventListener('click', function() {
+      window.showGiga()
+        .then(() => {
+          const earned = Math.floor(Math.random() * 3) + 1;
+          shibaAmount += earned;
+          updateShibaDisplay();
+          shibaPopup.textContent = `+${earned} 🪙`;
+          shibaPopup.style.display = 'block';
+          clickMeBtn.style.display = 'none';
+          setTimeout(() => {
+            modalBg.style.display = 'none';
+          }, 700);
+        })
+        .catch(e => {
+          // يمكنك عرض رسالة أو تجاهل الخطأ
+        });
+    });
+
+    updateShibaDisplay();
+    updateEnergyBarVertical();
+  </script>
+</body>
+</html>
